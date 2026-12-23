@@ -1,0 +1,60 @@
+<style id="v31-css">
+body{zoom:var(--z,1.2)}
+@media print{body{zoom:1!important}}
+.zm{order:3}
+.v31{border-radius:18px;padding:14px;margin:8px 0;background:var(--card);border:2px solid var(--bd);font-size:17px}
+.v31 h3{margin:0 0 8px;font-size:22px}
+.v31 .ln{display:flex;justify-content:space-between;gap:8px;padding:11px 12px;border-radius:12px;margin:5px 0;font-weight:700;color:#fff}
+.v31 .ln b{font-size:21px;white-space:nowrap}
+.v31 input{margin:0;min-width:0;flex:1 1 90px;font-size:18px}
+.v31 .row{margin:8px 0}.v31 button{font-size:16px;padding:12px 14px}
+.g31{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.s31{border:2px solid #16a34a;border-radius:16px;padding:10px;background:#16a34a14}
+.s31.lo{border-color:#d97706;background:#f59e0b22}.s31.zr{border-color:#dc2626;background:#dc262622}.s31.nw{border-color:var(--bd);background:var(--chip)}
+.s31 .q{font-size:28px;font-weight:800}
+</style>
+<script id="v31">
+(function(){
+const $=i=>document.getElementById(i),num=i=>+($(i)||{}).value||0,txt=i=>(($(i)||{}).value||"").trim();
+/* zoom */
+let z=+ld("cd_zoom",1.2);
+const setZ=v=>{z=Math.min(1.6,Math.max(1,Math.round(v*10)/10));document.documentElement.style.setProperty("--z",z);sv("cd_zoom",z)};
+setZ(z);window.z31=d=>setZ(z+d);
+{const h=document.querySelector(".hero .hbar")||document.querySelector(".hero");[["A−",-.1],["A＋",.1]].forEach(([t,d])=>{const b=document.createElement("button");b.className="g zm";b.textContent=t;b.onclick=()=>z31(d);h.prepend(b)})}
+/* aaj ka hisab */
+const sum=(a,f)=>a.reduce((q,x)=>q+(+f(x)||0),0);
+function day(){const T=bd(Date.now()),os=orders.filter(o=>bd(o.id)==T&&o.st!=="Cancel"),U=ud.filter(e=>e.t==T),P=ld("cd_pur",[]).filter(e=>e.t==T),paid=e=>e.k=="pay"?e.a:e.paid;
+ const man=sum(U.filter(e=>e.k=="d"&&!e.oid),e=>e.a),sale=sum(os,o=>o.tot)+man,
+ udh=sum(U.filter(e=>e.k=="d"),e=>e.a)+sum(os.filter(o=>o.pm=="Udhar"&&!o.paid),o=>o.tot),
+ onl=sum(os.filter(o=>o.paid&&/jazz|easy|online|card/i.test(o.pm||"")),o=>o.tot),
+ G=P.filter(e=>e.it=="gosht"),gp=sum(G,paid),gk=sum(G.filter(e=>e.k=="buy"),e=>e.q),gt=sum(G.filter(e=>e.k=="buy"),e=>e.tot),
+ op=sum(P.filter(e=>e.it!="gosht"),paid),
+ kh=sum(exp.filter(x=>x.t==T&&x.src!=="k"&&!P.some(p=>Math.abs(p.id-x.id)<=100)),x=>x.a),
+ was=sum(U.filter(e=>e.k=="c"&&!e.oid),e=>e.a);
+ return{sale,udh,onl,gp,gk,gt,op,kh,was,left:sale-udh-onl-gp-op-kh}}
+const ln=(l,v,c)=>`<div class="ln" style="background:${c}"><span>${l}</span><b>${rs(Math.round(v))}</b></div>`;
+function hisab(){const d=day();return `<div class="v31"><h3>📊 Aaj ka hisab</h3>
+${ln("Aaj ki kul sale (udhar samet)",d.sale,"#15803d")}${ln("📒 Aaj udhar gaya",d.udh,"#c2410c")}${d.onl?ln("📱 Online aaya",d.onl,"#0369a1"):""}${ln("🥩 Gosht "+(d.gk?Math.round(d.gk*100)/100+" kg":"")+(d.gt>d.gp?" (baqaya "+rs(Math.round(d.gt-d.gp))+")":" (naqd)"),d.gp,"#b91c1c")}${d.op?ln("🔥 Gas / doosri khareed",d.op,"#9d174d"):""}${ln("💸 Kharcha",d.kh,"#6d28d9")}${ln("💵 Aaj ki sale se baqi cash",d.left,"#0f3d33")}
+<div class="st">Purana udhar wasool hua (sale mein shamil nahi): <b>${rs(d.was)}</b></div></div>
+<div class="v31"><h3>⚡ Jaldi likhein</h3>
+<b>💸 Kharcha</b><div class="row">${["Naan","Dahi","Ghee","Milk","Sabzi","Petrol"].map(c=>`<button class="g" onclick="$31('xk','${c}')">${c}</button>`).join("")}</div>
+<div class="row"><input id="xk" placeholder="Kis cheez par"><input id="xa" type="number" inputmode="numeric" placeholder="Raqam"><button onclick="a31('x')">Likhein</button></div>
+<b>📒 Aaj ka udhar</b><div class="row"><input id="un31" placeholder="Customer ka naam"><input id="ua31" type="number" inputmode="numeric" placeholder="Raqam"><button onclick="a31('u')">Likhein</button></div>
+<b>🥩 Gosht</b><div class="row"><input id="gk" type="number" inputmode="decimal" placeholder="Wazan kg"><input id="gr" type="number" inputmode="numeric" placeholder="Rate per kg"><input id="gp" type="number" inputmode="numeric" placeholder="Naqd diya (khali = poora)"><button onclick="a31('g')">Likhein</button></div></div>`}
+window.$31=(i,v)=>{$(i).value=v;$("xa").focus()};
+const fresh=id=>{const X=window.stkX,a=X.items(),it=a.find(i=>i.id==id);if(it&&!X.hasLog(it)){it.since=Date.now();sv("cd_stk",a)}};
+window.a31=k=>{const T=bd(Date.now()),id=Date.now();
+ if(k=="x"){const a=num("xa");if(!(a>0))return alert("Raqam likhein");exp.unshift({id,t:T,d:"Kharcha",n:txt("xk"),a,src:"a"});sv("cd_exp",exp)}
+ else if(k=="u"){const nm=txt("un31"),a=num("ua31");if(!nm||!(a>0))return alert("Naam aur raqam likhein");ud.unshift({id,t:T,nm,a,k:"d",n:""});sv("cd_ud",ud)}
+ else{const q=num("gk"),r=num("gr"),tot=Math.round(q*r);if(!(tot>0))return alert("Wazan aur rate likhein");const paid=txt("gp")===""?tot:num("gp");if(paid<0||paid>tot)return alert("Naqd raqam theek likhein");
+  const P=ld("cd_pur",[]);P.unshift({id,t:T,k:"buy",it:"gosht",sup:"",q,u:"kg",r,tot,paid,n:""});sv("cd_pur",P);
+  const it=window.stkX&&stkX.items().find(i=>/gosht/i.test(i.n));if(it){fresh(it.id);stkX.log(it.id,q,"in","Gosht khareed")}}
+ ["xk","xa","un31","ua31","gk","gr","gp"].forEach(i=>{const e=$(i);if(e)e.value=""});document.activeElement.blur();R()};
+/* aasaan stock */
+function stock(){const X=window.stkX;if(!X)return"";return `<div class="v31"><h3>📦 Jaldi stock</h3><div class="st">Raqam likhein, phir "Aaya" ya "Kam". Bikri hone par jure hue items khud kam hote hain.</div><div class="g31">${X.items().map(i=>{const has=X.hasLog(i),s=X.state(i),linked=Object.values(i.map||{}).some(v=>v>0);
+ return `<div class="s31 ${s}"><b>${esc(i.n)}</b><div class="q">${has?Math.round(X.left(i)*100)/100:"—"} <small>${esc(i.u)}</small></div><div class="st">${linked?"✅ bikri se khud kam":"✋ haath se kam karein"}</div><div class="row"><input id="q31${i.id}" type="number" inputmode="decimal" placeholder="Kitna"></div><div class="row"><button style="background:#15803d" onclick="s31(${i.id},1)">＋ Aaya</button><button style="background:#b91c1c" onclick="s31(${i.id},-1)">− Kam</button>${i.pk>0?`<button class="g" onclick="s31(${i.id},1,${i.pk})">+1 ${esc(i.pn||"pack")}</button>`:""}</div></div>`}).join("")}</div></div>`}
+window.s31=(id,dir,p)=>{const q=p||num("q31"+id);if(!(q>0))return alert("Pehle kitna hai likhein");fresh(id);stkX.log(id,dir*q,dir>0?"in":"waste","Jaldi stock");const e=$("q31"+id);if(e)e.value="";document.activeElement.blur();R()};
+const _a=adminX;adminX=function(){const h=_a();if(!adm)return h;const p=otab==="kharcha"?hisab():otab==="stock"?stock():"";if(!p)return h;const k=h.indexOf("</div>")+6;return h.slice(0,k)+p+h.slice(k)};
+R();
+})();
+</script>
