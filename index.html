@@ -1,0 +1,57 @@
+<!doctype html><html lang="ur"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chef Dad POS</title><style>
+body{margin:0;font:18px system-ui,sans-serif;background:#f3f6f4;color:#14231d}
+header{background:#0f3d33;color:#fff;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}header b{font-size:24px;margin-right:auto}
+button{font:700 17px system-ui;border:0;border-radius:10px;padding:12px;background:#15803d;color:#fff;cursor:pointer}.r{background:#b91c1c}.g{background:#dbe7e1;color:#14231d}header .on{background:#facc15;color:#000}
+main{padding:10px}.two{display:flex;flex-wrap:wrap;gap:12px}.two>div{flex:1 1 300px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.grid button{min-height:80px}
+.box{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #ddd}
+input,select{font-size:17px;padding:10px;border:1px solid #9ab;border-radius:8px;max-width:100%}
+#slip{display:none}@media print{header,main{display:none}#slip{display:block;width:72mm;font:14px monospace;white-space:pre-wrap}}
+</style></head><body><header></header><main></main><pre id="slip"></pre><script>
+const K='cdpos1';
+let D={menu:[['Zinger Burger',0],['Pizza Small',0],['Pizza Large',0],['Broast',0]].map((a,i)=>({id:i+1,n:a[0],p:a[1],s:'',q:0})),stock:[],orders:[],exp:[],no:0,pin:''};
+try{D=JSON.parse(localStorage.getItem(K))||D}catch(e){}
+let tab='bill',cart={},owner=false;
+const $=i=>document.getElementById(i),v=i=>$(i).value.trim(),n=i=>+v(i)||0;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function save(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){alert('Data save nahi hua. Backup lein aur Chrome use karein.')}}
+const day=t=>new Date(t-36e5).toDateString(),open=t=>{const h=new Date(t).getHours();return h>=13||h<1};
+function go(t){if(['stock','menu','report'].includes(t)&&!owner&&D.pin){if(prompt('Owner PIN')!==D.pin)return;owner=true}if(t==='bill')owner=false;tab=t;draw()}
+const total=()=>Object.entries(cart).reduce((a,[i,q])=>a+D.menu.find(m=>m.id==i).p*q,0);
+function add(i,d){cart[i]=(cart[i]||0)+d;if(cart[i]<1)delete cart[i];draw()}
+function print(t){$('slip').textContent=t;window.print()}
+function slip(o,kot){return (kot?'KITCHEN ORDER':'CHEF DAD\nShah Sadar Din')+`\n#${o.no}  ${new Date(o.t).toLocaleString()}\n${o.who}\n----------------\n`+o.items.map(x=>`${x.q} x ${x.n}`+(kot?'':`  Rs ${x.p*x.q}`)).join('\n')+(kot?'':`\n----------------\nTOTAL Rs ${o.tot}\n${o.pm}`)}
+function order(){const items=Object.entries(cart).map(([i,q])=>{const m=D.menu.find(m=>m.id==i);return{n:m.n,p:m.p,q,s:m.s,u:m.q}});
+ if(!items.length)return alert('Pehle item chunein');if(items.some(x=>!x.p))return alert('Menu mein is item ki qeemat likhein');
+ const who=v('who'),pm=v('pm');if(pm==='Udhar'&&!who)return alert('Udhar ke liye customer ka naam likhein');
+ const o={no:++D.no,t:Date.now(),who,pm,items,tot:total(),cost:0,done:false};
+ items.forEach(x=>{const s=D.stock.find(s=>s.n===x.s);if(s){s.left-=x.u*x.q;o.cost+=s.cost*x.u*x.q}});
+ D.orders.push(o);cart={};save();draw();print(slip(o)+'\n\n\n'+slip(o,1))}
+function cancel(no){if(!confirm('Order cancel karein?'))return;const o=D.orders.find(o=>o.no===no);o.items.forEach(x=>{const s=D.stock.find(s=>s.n===x.s);if(s)s.left+=x.u*x.q});o.x=1;save();draw()}
+function mark(no,k){D.orders.find(o=>o.no===no)[k]=true;save();draw()}
+function addMenu(){if(!v('mn')||!(n('mp')>0))return alert('Naam aur qeemat likhein');let m=D.menu.find(m=>m.n===v('mn'));if(!m)D.menu.push(m={id:Date.now(),n:v('mn')});Object.assign(m,{p:n('mp'),s:v('ms'),q:n('mq')});save();draw()}
+function delMenu(i){if(confirm('Item hatayein?')){D.menu=D.menu.filter(m=>m.id!==i);delete cart[i];save();draw()}}
+function addStock(){if(!v('sn')||!n('sq'))return alert('Naam aur miqdar likhein');let s=D.stock.find(s=>s.n===v('sn'));if(!s)D.stock.push(s={n:v('sn'),left:0,cost:0});s.left+=n('sq');if(n('sc'))s.cost=n('sc');save();draw()}
+function addExp(){if(!v('en')||!(n('ea')>0))return alert('Kharcha aur raqam likhein');D.exp.push({t:Date.now(),n:v('en'),a:n('ea')});save();draw()}
+function setPin(){D.pin=v('pin');save();alert('PIN save ho gaya')}
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)]));a.download='chefdad-backup.json';a.click()}
+async function restore(f){try{const d=JSON.parse(await f.text());if(!d.menu||!d.orders)throw 1;if(confirm('Mojooda data badal dein?')){D=d;save();draw()}}catch(e){alert('Yeh backup file theek nahi')}}
+const inp=(i,p,t='text')=>`<input id="${i}" placeholder="${p}" type="${t}">`;
+function draw(){
+ const keep={who:$('who')?.value||'',pm:$('pm')?.value||'Naqd'};
+ document.querySelector('header').innerHTML='<b>Chef Dad</b>'+[['bill','Billing'],['kitchen','Kitchen'],['stock','Stock'],['menu','Menu'],['report','Hisab']].map(([k,l])=>`<button class="${tab===k?'on':'g'}" onclick="go('${k}')">${l}</button>`).join('');
+ let h='';
+ if(tab==='bill')h=`<div class="two"><div class="grid">${D.menu.map(m=>`<button onclick="add(${m.id},1)">${esc(m.n)}<br>Rs ${m.p}</button>`).join('')}</div><div class="box">${Object.entries(cart).map(([i,q])=>`<div class="row">${esc(D.menu.find(m=>m.id==i).n)}<span><button class="r" onclick="add(${i},-1)">−</button> ${q} <button onclick="add(${i},1)">+</button></span></div>`).join('')}<h2>Total Rs ${total()}</h2>${inp('who','Customer / table')} <select id="pm"><option>Naqd</option><option>Online</option><option>Udhar</option></select> <button onclick="order()">Bill + KOT print</button></div></div>`;
+ if(tab==='kitchen')h=D.orders.filter(o=>!o.done&&!o.x).map(o=>`<div class="box"><b>#${o.no} ${esc(o.who)}</b><br>${o.items.map(x=>x.q+' × '+esc(x.n)).join('<br>')}<div class="row"><button onclick="mark(${o.no},'done')">Tayyar</button><button class="g" onclick="print(slip(D.orders.find(o=>o.no===${o.no}),1))">KOT</button><button class="r" onclick="cancel(${o.no})">Cancel</button></div></div>`).join('')||'<div class="box">Koi order baqi nahi</div>';
+ if(tab==='stock')h=`<div class="box">${inp('sn','Cheez (e.g. Bun)')} ${inp('sq','Kitna aaya (kam: -2)','number')} ${inp('sc','Fi unit laagat','number')} <button onclick="addStock()">Save</button>${D.stock.map(s=>`<div class="row"><b>${esc(s.n)}</b><span style="color:${s.left<=5?'#b91c1c':'inherit'}">${+s.left.toFixed(2)}</span></div>`).join('')}</div>`;
+ if(tab==='menu')h=`<div class="box">${inp('mn','Item ka naam')} ${inp('mp','Qeemat','number')} <select id="ms"><option value="">Stock se nahi jura</option>${D.stock.map(s=>`<option>${esc(s.n)}</option>`).join('')}</select> ${inp('mq','1 item mein kitna stock','number')} <button onclick="addMenu()">Save</button><p>Qeemat badalne ke liye wahi naam dobara likhein.</p>${D.menu.map(m=>`<div class="row">${esc(m.n)}: Rs ${m.p}<button class="r" onclick="delMenu(${m.id})">Hatayein</button></div>`).join('')}</div>`;
+ if(tab==='report'){const T=day(Date.now()),os=D.orders.filter(o=>!o.x&&day(o.t)===T&&open(o.t)),ex=D.exp.filter(e=>day(e.t)===T),sum=(a,f)=>Math.round(a.reduce((q,x)=>q+f(x),0)),sale=sum(os,o=>o.tot),cost=sum(os,o=>o.cost),kh=sum(ex,e=>e.a),ud=D.orders.filter(o=>!o.x&&o.pm==='Udhar'&&!o.paid);
+ h=`<div class="box"><h2>Aaj ka hisab (1 PM se 1 AM)</h2>${[['Sale (udhar samet)',sale],['Aaj udhar gaya',sum(os.filter(o=>o.pm==='Udhar'),o=>o.tot)],['Food cost',cost],['Kharcha',kh],['Andazan nafa / nuqsan',sale-cost-kh]].map(([a,b])=>`<div class="row">${a}<b>Rs ${b}</b></div>`).join('')}<p>Food cost mein shamil cheezon ki khareed kharche mein dobara na likhein.</p></div>
+ <div class="box">${inp('en','Kharcha kis par')} ${inp('ea','Raqam','number')} <button onclick="addExp()">Likhein</button>${ex.map(e=>`<div class="row">${esc(e.n)}<b>Rs ${e.a}</b></div>`).join('')}</div>
+ <div class="box"><h3>Baqaya udhar</h3>${ud.map(o=>`<div class="row">${esc(o.who)}: Rs ${o.tot}<button onclick="mark(${o.no},'paid')">Wasool</button></div>`).join('')}</div>
+ <div class="box">${inp('pin','Naya owner PIN','password')} <button onclick="setPin()">PIN lagayein</button> <button onclick="backup()">Backup lein</button> <label>Backup wapas: <input type="file" onchange="restore(this.files[0])"></label></div>`}
+ document.querySelector('main').innerHTML=h;
+ if($('who')){$('who').value=keep.who;$('pm').value=keep.pm}}
+draw();
+</script></body></html>
